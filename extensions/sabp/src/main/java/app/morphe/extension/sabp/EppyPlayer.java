@@ -198,6 +198,9 @@ public final class EppyPlayer {
 
     // ---- media session ------------------------------------------------------------------------
 
+    /** The PlayerService the library was last read from: a new one (after SABP's library or a rebuild) has a new list. */
+    private java.lang.ref.WeakReference<Service> libraryService = new java.lang.ref.WeakReference<>(null);
+
     private void attach() {
         if (controller != null) return;
         Service service = EppyBridge.getPlayerService();
@@ -208,7 +211,9 @@ public final class EppyPlayer {
             controller = new MediaController(app, token);
             controller.registerCallback(controllerCallback, main);
             dispatchPlayback();
-            refreshLibrary(false);
+            boolean newService = libraryService.get() != service;
+            libraryService = new java.lang.ref.WeakReference<>(service);
+            refreshLibrary(newService);
         } catch (Throwable ignored) {
             controller = null;
         }

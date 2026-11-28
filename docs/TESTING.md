@@ -110,7 +110,9 @@ Driven through scrcpy.
 
 Checked without a device: both targets resolve uniquely in SABP 11.7.8's dex (`PlayerService.o0`: the only
 `()V` with `ExitIntent` + `stopSelf`; `LibraryActivity.m0`: the call after `menu_full_scan` in
-`onOptionsItemSelected`); `LibraryRebuildTest` (only `BooksDatabase_v6` and its copy are deleted).
+`onOptionsItemSelected`); `LibraryRebuildTest` (only `BooksDatabase_v6` and its copy are deleted). `LibraryScanTest` (v0.19.4): a new book
+folder is handed to SABP's scan once; nothing is handed over when books went missing or the folder check failed or
+was stopped.
 
 On a device whose library folder was reorganised (the tablet, 2026-11-27):
 - Settings → Diagnostics → Patch hooks lists `exitService=ok` and `fullScan=ok`.

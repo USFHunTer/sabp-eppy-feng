@@ -186,6 +186,9 @@ folder-sync app does the syncing. Why it's built this way: [docs/adr/0002](docs/
   new folder, at the position in its `position.sabp.dat`. Bookmarks, characters and settings stay; each book's own
   speed, equalizer, boost, skip start/end, repeat, date added and finished mark are lost. The Library tab offers it too
   when Refresh finds missing or moved books.
+- **A new book folder** (a Volume Syncthing just brought in) is added by SABP's own library scan. eppy (v0.19.4)
+  checks the folders when it comes to the front, at most every 10 minutes, and opens SABP's library when it finds a
+  new one; press Back once the book is listed. Each folder is handed over once.
 
 ## Privacy and permissions
 

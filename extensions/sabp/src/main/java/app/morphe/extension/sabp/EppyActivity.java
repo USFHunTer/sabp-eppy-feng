@@ -1200,6 +1200,41 @@ public class EppyActivity extends Activity implements Host, EppyPlayer.Listener 
         if (!visible || home == null) return;
         home.rebuild();
         library.rebuild();
+        checkForNewBooks();
+    }
+
+    private static final LibraryScan newBooks = new LibraryScan();
+    private static long newBooksCheckedAt;
+
+    /**
+     * Book folders SABP doesn't list yet (a Volume Syncthing just brought in) only get added by SABP's own library
+     * scan. At most every 10 minutes, look for them and open SABP's library, which adds them; each folder once.
+     */
+    private void checkForNewBooks() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (newBooks.running() || player.libraryEmpty() || (newBooksCheckedAt != 0 && now - newBooksCheckedAt < 10 * 60_000)) return;
+        newBooksCheckedAt = now;
+        java.util.HashMap<String, String> books = new java.util.HashMap<>();
+        for (EppyPlayer.Book b : player.allBooks()) books.put(b.folderUri, b.title);
+        newBooks.start(this, books, new LibraryScan.Listener() {
+            @Override
+            public void onProgress(int folders) {
+            }
+
+            @Override
+            public void onDone(LibraryScan.Result r) {
+                android.content.SharedPreferences p = EppyTheme.prefs(EppyActivity.this);
+                java.util.HashSet<String> handedOver = new java.util.HashSet<>(p.getStringSet("newBooksHandedOver", new java.util.HashSet<>()));
+                java.util.ArrayList<String> add = LibraryScan.toAdd(r, handedOver);
+                if (add.isEmpty() || !visible) return;
+                handedOver.addAll(add);
+                p.edit().putStringSet("newBooksHandedOver", handedOver).apply();
+                EppyDiag.log("library", "new book folders " + add + ": opening SABP's library, whose scan adds them");
+                Toast.makeText(EppyActivity.this, "Adding " + String.join(", ", add)
+                        + " with Smart AudioBook Player's scan. Press Back when it's listed.", Toast.LENGTH_LONG).show();
+                openSabp(EppyBridge.LIBRARY_ACTIVITY);
+            }
+        });
     }
 
     // ---- keyboard ----------------------------------------------------------------------------

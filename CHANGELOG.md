@@ -1,5 +1,17 @@
 # Release notes
 
+## v0.19.4: new books show up
+
+- **Fixed: the Library kept its old list after a rebuild.** eppy reloads SABP's book list at most every 30 s, and
+  coming back from SABP's library or a Rebuild library counted as a recent load, so a book the scan had just added
+  (Volume 12) didn't show until something else reloaded the list. A new SABP player service, which both of those
+  start, now always reloads it.
+- **New book folders are added on their own.** SABP only adds a folder it doesn't know (a Volume Syncthing just
+  brought in) when its own library screen scans. When eppy comes to the front it now checks the library folders, at
+  most every 10 minutes, and when it finds new books it opens SABP's library, which adds them; press Back once
+  they're listed. Each folder is handed over once, and nothing happens when books went missing (that's Rebuild
+  library's job).
+
 ## v0.19.3: text after the end of the audio is a skipped passage
 
 - **Fixed: text the audio never reaches wasn't marked.** eppy only looked for skipped passages between two parts of
