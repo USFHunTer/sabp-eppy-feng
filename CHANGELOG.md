@@ -1,5 +1,13 @@
 # Release notes
 
+## v0.19.3: text after the end of the audio is a skipped passage
+
+- **Fixed: text the audio never reaches wasn't marked.** eppy only looked for skipped passages between two parts of
+  the book it had matched to the audio, so when an audiobook stops before its text does (the last chapter's second
+  half was in the next audiobook), that text showed no *Not in the audiobook* label. Once the whole audio is
+  transcribed, text after the last narrated passage is now checked the same way; a short tail (an EPUB's notes page)
+  still isn't marked.
+
 ## v0.19.2: hidden folders are never books, for real
 
 - **Fixed: the v0.18.1 fix for Syncthing's old copies never took effect.** The patch checked for a `goto` after

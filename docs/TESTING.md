@@ -125,6 +125,8 @@ On a device whose library folder was reorganised (the tablet, 2026-11-27):
 - v0.19.2: on the phone (where v0.18.1–v0.19.0 said `skipHiddenFolders — missing: no unique match` and v0.19.1
   `no goto after the folder add`), Diagnostics shows `skipHiddenFolders` ✓, and with a `.stversions` folder of old
   book copies present, Rebuild library lists each book once.
+- v0.19.3: a book whose audio stops before its text (its last chapter half narrated): with the whole audio transcribed,
+  the unread end shows *Not in the audiobook*; a fully narrated book shows nothing at its end.
 - Library manager (no rebuild): add a book folder, Full scan there, back to eppy: the book is listed and stays
   listed after playing and pausing another book (the old list no longer overwrites it).
 
