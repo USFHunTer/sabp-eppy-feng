@@ -49,7 +49,7 @@ private const val CHARACTER = "$SABP/CharacterDescription;"
 private const val SLEEP_SETTINGS = "$SABP/PlayerSettingsSleepActivity;"
 private const val SETTINGS_ACTIVITY = "$SABP/PlayerSettingsActivity;"
 private const val LIBRARY_ACTIVITY = "$SABP/LibraryActivity;"
-const val EPPY_VERSION = "0.18.1"
+// EPPY_VERSION is generated from gradle.properties (patches/build.gradle.kts), so it can't fall behind a release.
 private const val EPPY_ACTIVITY = "app.morphe.extension.sabp.EppyActivity"
 
 private fun newLauncherFilter(doc: org.w3c.dom.Document): Element =
