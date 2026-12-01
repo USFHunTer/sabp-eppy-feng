@@ -771,12 +771,19 @@ val eppyUiPatch = resourcePatch(
                     setAttribute("android:value", "On-device transcription of the user's audiobook for read-along")
                 })
             })
+            // A Filled passage keeps playing with the screen off: a media service of eppy's own while a clip plays.
+            application.appendChild(doc.createElement("service").apply {
+                setAttribute("android:name", "app.morphe.extension.sabp.read.NarrationService")
+                setAttribute("android:exported", "false")
+                setAttribute("android:foregroundServiceType", "mediaPlayback")
+            })
             val declared = doc.getElementsByTagName("uses-permission").let { perms ->
                 (0 until perms.length).map { (perms.item(it) as Element).getAttribute("android:name") }.toSet()
             }
             listOf(
                 "android.permission.FOREGROUND_SERVICE",
                 "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+                "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
                 "android.permission.WAKE_LOCK",
                 "android.permission.POST_NOTIFICATIONS",
             ).filter { it !in declared }.forEach { perm ->

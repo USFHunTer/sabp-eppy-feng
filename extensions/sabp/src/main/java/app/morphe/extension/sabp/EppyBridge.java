@@ -68,6 +68,7 @@ public final class EppyBridge {
         playerService = new WeakReference<>(service);
         notifyServiceListeners();
         app.morphe.extension.sabp.read.SkipPause.start(service);
+        app.morphe.extension.sabp.read.Narration.get(service).start();
     }
 
     /** Injected at the start of PlayerService.onDestroy(). */
