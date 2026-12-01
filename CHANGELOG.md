@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased: Filled passages
+## v0.20.0: Filled passages
 
 - **Narrate skipped passages and Play narration.** Generated narration of skipped passages, published next to the
   audio by the Narrator voice repo (Volume 8 of Shadow Slave so far), plays where the audiobook skips them: SABP
@@ -10,6 +10,7 @@
   notification and the player's Narrating strip have Pause/Play and Stop; headset buttons reach the clip.
 - **New optional hook `exactPosition`:** SABP's own millisecond position and seek (its whole-second ones divide and
   multiply by 1000). Narration needs it; without it the switch is greyed out.
+- **The sentence highlight shows inside a skipped passage** while its narration plays (the red tint covered it).
 - **Fixed for Android:** `FilledPassages` (shared with the PC helper) parsed JSON after `read()`, and Android's
   org.json throws checked exceptions there.
 

@@ -106,7 +106,11 @@ Driven through scrcpy.
 | Seek bar on a 33 h single-file book | **fail** → fixed in 0.8.1 (now per chapter) |
 
 
-## Device checklist: Filled passages (unreleased, not yet on a device)
+## Device checklist: Filled passages (v0.20.0)
+
+On a device (2026-12-01, dev builds): all 240 of Volume 8's Filled passages load (eppy's log: 240 of 240 can play) and
+narration plays; the sentence highlight was hidden by the passage's tint (fixed in 0.20.0). The rest of the list
+below is still to do.
 
 Done without a device: the extension compiles for Android (`ui-tests`); `NarrationTest` (where it cuts, arms, and
 never starts again at a pick-up, also where pick-up = cut-out); the read-along unit tests pass. The hook was found by
