@@ -140,6 +140,7 @@ public final class ReadTab implements PlayerSheet.Tab, ReadAlong.Listener {
             }
             return false;
         });
+        list.setOnItemClickListener((p, v, pos, id) -> onLabelTap(v, pos));
         list.setOnItemLongClickListener((p, v, pos, id) -> {
             if (transcriptMode) transcriptSheet(pos);
             else if (text == null) return false;
@@ -196,6 +197,7 @@ public final class ReadTab implements PlayerSheet.Tab, ReadAlong.Listener {
             if (host.player().isPlaying()) host.player().playPause();
             showPaused(sk, "Paused to read the skipped passage");
         });
+        addNarrationChip(sk);
         root.announceForAccessibility("Skipped passage, " + n + " words not in the audiobook");
         root.removeCallbacks(hideSkip);
         root.postDelayed(hideSkip, 8000);
@@ -239,6 +241,31 @@ public final class ReadTab implements PlayerSheet.Tab, ReadAlong.Listener {
             if (!host.player().isPlaying()) host.player().playPause();
             hideSkipBar();
         });
+        addNarrationChip(sk);
+    }
+
+    /** The passage's Filled passage that can play here, or null. */
+    private app.morphe.extension.sabp.read.Narration.Clip clipOf(int[] sk) {
+        return app.morphe.extension.sabp.read.Narration.get(c).clipFor(host.player().book(), sk);
+    }
+
+    /** Play narration in the crossing bar: the clip, then the audiobook after the passage. */
+    private void addNarrationChip(int[] sk) {
+        app.morphe.extension.sabp.read.Narration.Clip clip = clipOf(sk);
+        if (clip == null) return;
+        skipBar.addView(Ui.chip(c, t, EppyIcon.PLAY, "Play narration", false, v -> {
+            hideSkipBar();
+            app.morphe.extension.sabp.read.Narration.get(c).play(clip, 0);
+        }));
+    }
+
+    /** "Narrate skipped passages": off or on, per device. */
+    private void narrateSheet() {
+        app.morphe.extension.sabp.read.Narration nar = app.morphe.extension.sabp.read.Narration.get(c);
+        Sheet sh = new Sheet(host.overlayRoot(), t, "Narrate skipped passages");
+        sh.item(nar.on() ? 0 : EppyIcon.CHECK, "Off", "Skipped passages pause or offer as above; Play narration is still on each one", () -> nar.setOn(false));
+        sh.item(nar.on() ? EppyIcon.CHECK : 0, "On", "Where a Confirmed skipped passage has a Filled passage (generated narration), it plays, then the audiobook carries on. Also with the screen off", () -> nar.setOn(true));
+        sh.show();
     }
 
     /** Scrolls to the start of a skipped passage (the notice's Read action). */
@@ -363,6 +390,7 @@ public final class ReadTab implements PlayerSheet.Tab, ReadAlong.Listener {
                 if (ra.transcriptPassages() == 0) ra.refreshTranscriptMatches();
             }
         }
+        if (s == ReadAlong.State.READY) label += app.morphe.extension.sabp.read.Narration.get(c).statusPart(bk);
         statusText.setText(label + (msg.isEmpty() ? "" : " · " + msg));
         statusText.setMaxLines(4);
         statusText.setContentDescription("Read along status: " + statusText.getText());
@@ -690,8 +718,9 @@ public final class ReadTab implements PlayerSheet.Tab, ReadAlong.Listener {
         // The pause command takes a moment to land: don't read "still playing" as "played again".
         if (skipPaused && host.player().isPlaying() && SystemClock.elapsedRealtime() - skipPausedAt > 1500) hideSkipBar();
         double pos = host.player().bookPositionSeconds();
-        if (pos < 0) return;
-        int u = ra.unitAt(pos);
+        long[] heard = app.morphe.extension.sabp.read.Narration.get(c).wordNow(); // a Filled passage playing: follow its words
+        if (pos < 0 && heard == null) return;
+        int u = heard != null ? (int) heard[2] : ra.unitAt(pos);
         if (u != unit) {
             int oldPara = unit >= 0 ? paraOf(unit) : -1;
             unit = u;
@@ -742,6 +771,7 @@ public final class ReadTab implements PlayerSheet.Tab, ReadAlong.Listener {
 
     /** Sentence highlighting only where the position is confirmed, manual or exact. */
     private boolean precise() {
+        if (app.morphe.extension.sabp.read.Narration.get(c).active()) return true;
         double pos = host.player().bookPositionSeconds();
         return pos >= 0 && ra.levelAt(pos) >= 2;
     }
@@ -762,8 +792,16 @@ public final class ReadTab implements PlayerSheet.Tab, ReadAlong.Listener {
         if (sks.isEmpty()) return body;
         android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder();
         if (sks.get(0)[0] >= para.firstWord) {
-            s.append("Not in the audiobook\n");
+            s.append("Not in the audiobook");
             s.setSpan(new ForegroundColorSpan(skipRed()), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            // A tap on the label plays it (onLabelTap): the row's other taps still do nothing.
+            app.morphe.extension.sabp.read.Narration.Clip clip = clipOf(sks.get(0));
+            if (clip != null) {
+                int at = s.length();
+                s.append("   ▶ Play narration · " + app.morphe.extension.sabp.read.Narration.clock(clip.fill.clipMs));
+                s.setSpan(new ForegroundColorSpan(t.primary), at, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            s.append("\n");
             s.setSpan(new android.text.style.RelativeSizeSpan(0.75f), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             s.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
@@ -820,6 +858,18 @@ public final class ReadTab implements PlayerSheet.Tab, ReadAlong.Listener {
         playFrom(text.pagesOnly ? pos : text.paras.get(pos).firstWord);
     }
 
+    /** A tap on a "Not in the audiobook · ▶ Play narration" label plays that passage's Filled passage. */
+    private void onLabelTap(View v, int pos) {
+        if (transcriptMode || text == null || text.pagesOnly || !(v instanceof TextView)) return;
+        TextView tv = (TextView) v;
+        BookText.Para para = text.paras.get(pos);
+        int label = tv.getText().length() - para.text.length();
+        if (label <= 0 || tv.getOffsetForPosition(downX - tv.getLeft(), downY - tv.getTop()) >= label) return;
+        java.util.List<int[]> sks = ra.skippedIn(para.firstWord, para.firstWord + para.wordCount - 1);
+        app.morphe.extension.sabp.read.Narration.Clip clip = sks.isEmpty() ? null : clipOf(sks.get(0));
+        if (clip != null) app.morphe.extension.sabp.read.Narration.get(c).play(clip, 0);
+    }
+
     /** Document word under the last touch in a paragraph row, or -1. */
     private int wordUnder(TextView tv, int pos) {
         int off = tv.getOffsetForPosition(downX - tv.getLeft(), downY - tv.getTop());
@@ -837,6 +887,9 @@ public final class ReadTab implements PlayerSheet.Tab, ReadAlong.Listener {
         int[] sk = ra.skippedAt(w);
         String word = Words.display(text, w);
         Sheet sh = new Sheet(host.overlayRoot(), t, word);
+        app.morphe.extension.sabp.read.Narration.Clip clip = sk != null ? clipOf(sk) : null;
+        if (clip != null) sh.item(EppyIcon.PLAY, "Play narration from here", "Generated narration, then the audiobook after the passage",
+                () -> app.morphe.extension.sabp.read.Narration.get(c).play(clip, app.morphe.extension.sabp.read.Narration.get(c).msOfWord(clip, w)));
         sh.item(EppyIcon.PLAY, sk != null ? "Play from where the narration continues" : "Play from here",
                 sk != null || precise() ? null : "Estimated position", () -> playFrom(w));
         EppyBook bk = host.player() != null ? host.player().book() : null;
@@ -1005,6 +1058,8 @@ public final class ReadTab implements PlayerSheet.Tab, ReadAlong.Listener {
             return;
         }
         sh.item(EppyIcon.PAUSE, "Pause at skipped passages", app.morphe.extension.sabp.read.SkipPause.describe(app.morphe.extension.sabp.read.SkipPause.minWords(c)), this::skipPauseSheet);
+        if (app.morphe.extension.sabp.read.Narration.exact()) sh.item(EppyIcon.PLAY, "Narrate skipped passages", app.morphe.extension.sabp.read.Narration.get(c).on() ? "On" : "Off", this::narrateSheet);
+        else sh.item(EppyIcon.PLAY, "Narrate skipped passages", "Needs SABP 11.7.8", () -> { });
         sh.item(EppyIcon.HISTORY, "Forget matches", "Keeps the file and chapter alignment; removes listening matches and manual corrections", ra::clearMatches);
         sh.item(EppyIcon.LIST, "Rebuild from scratch", "Re-reads the document and aligns again", ra::rebuild);
         sh.item(EppyIcon.CLOSE, "Remove pairing", "Removes the link and cached text. The audiobook and the file are untouched", ra::unpair);
