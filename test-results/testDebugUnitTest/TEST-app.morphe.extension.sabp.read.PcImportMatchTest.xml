@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.morphe.extension.sabp.read.PcImportMatchTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-01T20:17:36.806Z" hostname="runnervm3lb7s" time="0.038">
+  <properties/>
+  <testcase name="theLeftOutPassageIsTheOneSkippedPassage" classname="app.morphe.extension.sabp.read.PcImportMatchTest" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 01, 2026 8:17:36 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: InputEventCompatHandler [2]: Input compatibility 413207127 is enabled for app.morphe.extension.sabp
+Dec 01, 2026 8:17:36 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: eppy [2]: 12-01 20:17:36  [transcribe] imported clip.transcript.json (5 segments)
+]]></system-err>
+</testsuite>

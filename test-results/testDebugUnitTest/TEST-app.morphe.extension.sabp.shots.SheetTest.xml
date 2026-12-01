@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.morphe.extension.sabp.shots.SheetTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-01T20:17:41.432Z" hostname="runnervm3lb7s" time="0.451">
+  <properties/>
+  <testcase name="nestedScrolling" classname="app.morphe.extension.sabp.shots.SheetTest" time="0.182"/>
+  <testcase name="dragAndFling" classname="app.morphe.extension.sabp.shots.SheetTest" time="0.175"/>
+  <testcase name="tabsBackAndHandle" classname="app.morphe.extension.sabp.shots.SheetTest" time="0.094"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 01, 2026 8:17:41 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: InputEventCompatHandler [2]: Input compatibility 413207127 is enabled for app.morphe.extension.sabp
+Dec 01, 2026 8:17:41 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: ImageReader_JNI [3]: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+Dec 01, 2026 8:17:41 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: InputEventCompatHandler [2]: Input compatibility 413207127 is enabled for app.morphe.extension.sabp
+Dec 01, 2026 8:17:41 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: ImageReader_JNI [3]: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+Dec 01, 2026 8:17:41 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: InputEventCompatHandler [2]: Input compatibility 413207127 is enabled for app.morphe.extension.sabp
+]]></system-err>
+</testsuite>

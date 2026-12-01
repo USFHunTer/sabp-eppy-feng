@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.morphe.extension.sabp.read.LargeTranscriptTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-01T20:17:32.599Z" hostname="runnervm3lb7s" time="4.203">
+  <properties/>
+  <testcase name="measure" classname="app.morphe.extension.sabp.read.LargeTranscriptTest" time="4.203"/>
+  <system-out><![CDATA[LargeTranscriptTest: 500000 words, 41667 segments, file 19.5 MB
+LargeTranscriptTest: cold load 271 ms, heap +50 MB (max heap 512 MB)
+LargeTranscriptTest: TranscriptSync.run 3006 ms, 35714 passages matched, 0 skipped
+]]></system-out>
+  <system-err><![CDATA[Dec 01, 2026 8:17:32 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: InputEventCompatHandler [2]: Input compatibility 413207127 is enabled for app.morphe.extension.sabp
+]]></system-err>
+</testsuite>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.morphe.extension.sabp.read.SkippedPassageTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-01T20:17:36.985Z" hostname="runnervm3lb7s" time="0.004">
+  <properties/>
+  <testcase name="aShortTailIsNoise" classname="app.morphe.extension.sabp.read.SkippedPassageTest" time="0.001"/>
+  <testcase name="narratedWordsAroundTheJumpAreNotMarked" classname="app.morphe.extension.sabp.read.SkippedPassageTest" time="0.0"/>
+  <testcase name="aPassageReadInAnotherOrderIsNotASkip" classname="app.morphe.extension.sabp.read.SkippedPassageTest" time="0.001"/>
+  <testcase name="smallJumpIsNoise" classname="app.morphe.extension.sabp.read.SkippedPassageTest" time="0.0"/>
+  <testcase name="textPastTheEndOfTheAudioIsASkip" classname="app.morphe.extension.sabp.read.SkippedPassageTest" time="0.001"/>
+  <testcase name="audioNotTranscribedYetIsNotASkip" classname="app.morphe.extension.sabp.read.SkippedPassageTest" time="0.0"/>
+  <testcase name="withoutTheEndLinkTheTailIsNotLookedAt" classname="app.morphe.extension.sabp.read.SkippedPassageTest" time="0.0"/>
+  <testcase name="aBookNarratedToItsLastWordHasNoSkipAtTheEnd" classname="app.morphe.extension.sabp.read.SkippedPassageTest" time="0.0"/>
+  <testcase name="aHyphenatedWordHeardAsOneWordIsStillNarrated" classname="app.morphe.extension.sabp.read.SkippedPassageTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
