@@ -135,25 +135,27 @@ private val eppyUiBytecodePatch = bytecodePatch(
                 it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;", "I", "Z") && it.returnType == "V"
             }.singleOrNull()?.asReference()
         }
-        // Exact position and seek (Filled passages): the whole-second filePosition getter reads PlayerService's
-        // player object (a private field) and divides its own ms position by 1000; the whole-second seek multiplies
-        // by 1000 and calls its ms seek. These call the player's ms methods directly.
-        val exact = if (filePosition == null || seekTo == null) null else hooks.optional("exactPosition") {
-            fun MethodReference.body() = service.methods.single { m ->
-                m.name == name && m.returnType == returnType &&
-                    m.parameterTypes.map(CharSequence::toString) == parameterTypes.map(CharSequence::toString)
+        // Exact position and seek (Filled passages): the whole-second seek reads PlayerService's player object (a
+        // private field) and calls its ms seek; that object's ms getter reads MediaPlayer.getCurrentPosition. (The
+        // filePosition getter reads the saved position from BookData instead, so it can't lead there.)
+        val exact = if (seekTo == null) null else hooks.optional("exactPosition") {
+            fun Method.calls(name: String) = methodCalls().any { it.definingClass == "Landroid/media/MediaPlayer;" && it.name == name }
+            val seekBody = service.methods.single { m ->
+                m.name == seekTo.name && m.returnType == seekTo.returnType &&
+                    m.parameterTypes.map(CharSequence::toString) == seekTo.parameterTypes.map(CharSequence::toString)
             }
-            val getter = filePosition.body()
-            val field = getter.implementation?.instructions
+            seekBody.implementation?.instructions
                 ?.mapNotNull { (it as? ReferenceInstruction)?.reference as? FieldReference }
-                ?.singleOrNull { it.definingClass == PLAYER_SERVICE } ?: return@optional null
-            val ms = getter.methodCalls().singleOrNull {
-                it.definingClass == field.type && it.parameterTypes.isEmpty() && it.returnType == "I"
-            } ?: return@optional null
-            val seek = seekTo.body().methodCalls().firstOrNull {
-                it.definingClass == field.type && it.parameterTypes.map(CharSequence::toString) == listOf("I") && it.returnType == "V"
-            } ?: return@optional null
-            Triple(field, ms, seek)
+                ?.filter { it.definingClass == PLAYER_SERVICE }
+                ?.distinctBy { it.name + it.type }
+                ?.mapNotNull { field ->
+                    val player = classDefByOrNull(field.type) ?: return@mapNotNull null
+                    val ms = player.methods.singleOrNull { it.parameterTypes.isEmpty() && it.returnType == "I" && it.calls("getCurrentPosition") }
+                    val seek = player.methods.singleOrNull {
+                        it.parameterTypes.map(CharSequence::toString) == listOf("I") && it.returnType == "V" && it.calls("seekTo")
+                    }
+                    if (ms != null && seek != null) Triple(field, ms.asReference(), seek.asReference()) else null
+                }?.singleOrNull()
         }
         // Bookmark and character files (static helpers that read/write <folder>/*.sabp.xml).
         fun staticIo(cls: String, key: String): Pair<MethodReference?, MethodReference?> {
