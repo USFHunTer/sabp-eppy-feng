@@ -209,14 +209,18 @@ public final class Narration {
                       List<Clip> out, int[] counts, String[] voice) throws Exception {
         Map<String, Object> top = children(folderUri, null);
         for (EppyBook.FileItem f : files) {
-            if (f.name == null || f.start < 0) continue;
+            if (f.name == null) continue;
             int dot = f.name.lastIndexOf('.');
             Object dir = top.get((dot > 0 ? f.name.substring(0, dot) : f.name) + ".narration");
             if (dir == null) continue;
             Map<String, Object> inside = children(folderUri, dir);
             Object index = inside.get("index.json");
             FileTranscript ft = Transcriber.get(app).transcript(folderUri, f.name);
-            if (index == null || ft == null) continue;
+            if (index == null || ft == null || f.start < 0) {
+                EppyDiag.log("narration", f.name + ": Filled passages not used (" + (index == null ? "no index.json" : ft == null ? "no transcript"
+                        : "the file's place in the book isn't known yet") + ")");
+                continue;
+            }
             final double start = f.start, end = f.duration > 0 ? f.start + f.duration : Double.MAX_VALUE;
             FilledPassages fp = FilledPassages.read(readText(index), text, skipped, ft.words(), sk -> {
                 double t = ra.timeOfUnit(sk[0]);
@@ -233,6 +237,8 @@ public final class Narration {
                 playable++;
             }
             counts[2] += fp.published - playable;
+            EppyDiag.log("narration", f.name + ": " + playable + " of " + fp.published + " Filled passages can play ("
+                    + fp.fills.size() + " match the text and transcript, " + skipped.size() + " skipped passages)");
         }
     }
 
@@ -246,7 +252,8 @@ public final class Narration {
             if (fs != null) for (File f : fs) out.put(f.getName(), f);
             return out;
         }
-        String parent = sub instanceof Uri ? DocumentsContract.getDocumentId((Uri) sub) : DocumentsContract.getTreeDocumentId(folder);
+        // The book folder is a document inside the library's tree: list it, not the tree's root (as Transcriber does).
+        String parent = DocumentsContract.getDocumentId(sub instanceof Uri ? (Uri) sub : folder);
         Uri list = DocumentsContract.buildChildDocumentsUriUsingTree(folder, parent);
         try (android.database.Cursor cur = app.getContentResolver().query(list, new String[]{
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
