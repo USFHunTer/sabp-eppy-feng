@@ -35,10 +35,11 @@ public final class FilledPassages {
         public final String clip;            // file name in the .narration folder
         public final long clipMs;
         public final long stopMs, resumeMs;  // the real audio stops here and picks up here, in the audio file's time
-        private final JSONArray heard;       // [start ms, end ms, word] heard in the clip
+        private final long[][] times;        // [start ms, end ms] of each word heard in the clip
+        private final String[] heard;        // the words heard
         private int[] docWords;              // the document word of each heard word, matched on first use
 
-        Fill(int first, int last, boolean confirmed, String clip, long clipMs, long stopMs, long resumeMs, JSONArray heard) {
+        Fill(int first, int last, boolean confirmed, String clip, long clipMs, long stopMs, long resumeMs, long[][] times, String[] heard) {
             this.first = first;
             this.last = last;
             this.confirmed = confirmed;
@@ -46,28 +47,26 @@ public final class FilledPassages {
             this.clipMs = clipMs;
             this.stopMs = stopMs;
             this.resumeMs = resumeMs;
+            this.times = times;
             this.heard = heard;
         }
 
         /** Heard words as {start ms, end ms, document word}, for the read-along text to follow the clip. */
         public synchronized long[][] words(BookText text) {
             if (docWords == null) docWords = match(text);
-            long[][] out = new long[heard.length()][];
-            for (int i = 0; i < out.length; i++) {
-                JSONArray w = heard.getJSONArray(i);
-                out[i] = new long[]{w.getLong(0), w.getLong(1), docWords[i]};
-            }
+            long[][] out = new long[heard.length][];
+            for (int i = 0; i < out.length; i++) out[i] = new long[]{times[i][0], times[i][1], docWords[i]};
             return out;
         }
 
         /** Each heard word's document word: the longest common run of words with the text around the passage. */
         private int[] match(BookText text) {
-            int n = heard.length();
+            int n = heard.length;
             int lo = Math.max(0, text.sentence(first)[0] - 80);
             int hi = Math.min(text.wordCount() - 1, text.sentence(last)[1] + 80);
             int m = hi - lo + 1;
             String[] a = new String[n];
-            for (int i = 0; i < n; i++) a[i] = BookText.normalize(heard.getJSONArray(i).getString(2));
+            for (int i = 0; i < n; i++) a[i] = BookText.normalize(heard[i]);
             int[] dp = new int[(n + 1) * (m + 1)]; // dp[i][j]: common words of a[i..] and the text from lo + j on
             for (int i = n - 1; i >= 0; i--) {
                 for (int j = m - 1; j >= 0; j--) {
@@ -134,26 +133,41 @@ public final class FilledPassages {
             JSONObject c = byPrint.remove(fingerprint(text, sk[0], sk[1]));
             long at = c == null ? -1 : crossing.ms(sk);
             if (at < 0) continue;
-            JSONArray stopAfter = c.getJSONArray("stopAfter"), resumeAt = c.getJSONArray("resumeAt");
+            String[] stopAfter = strings(c.getJSONArray("stopAfter")), resumeAt = strings(c.getJSONArray("resumeAt"));
             int s = find(heard, stopAfter, at), r = find(heard, resumeAt, at);
             if (s < 0 || r < 0) continue;
-            long stop = heard.get(s + stopAfter.length() - 1).t1 + c.getLong("stopOffsetMs");
+            long stop = heard.get(s + stopAfter.length - 1).t1 + c.getLong("stopOffsetMs");
             long resume = heard.get(r).t0 - c.getLong("resumeOffsetMs");
             if (resume < stop - 50) continue;
+            // Parsed now: Android's org.json throws checked exceptions, so nothing after read() touches JSON.
+            JSONArray w = c.getJSONArray("words");
+            long[][] times = new long[w.length()][];
+            String[] words = new String[w.length()];
+            for (int i = 0; i < times.length; i++) {
+                JSONArray x = w.getJSONArray(i);
+                times[i] = new long[]{x.getLong(0), x.getLong(1)};
+                words[i] = x.getString(2);
+            }
             out.fills.add(new Fill(sk[0], sk[1], c.optBoolean("confirmed"), c.getString("clip"), c.getLong("ms"),
-                    stop, resume, c.getJSONArray("words")));
+                    stop, resume, times, words));
         }
         return out;
     }
 
+    private static String[] strings(JSONArray a) throws Exception {
+        String[] out = new String[a.length()];
+        for (int i = 0; i < out.length; i++) out[i] = a.getString(i);
+        return out;
+    }
+
     /** Where a run of transcript words starts, if it comes up exactly once among the words starting near {@code at}. */
-    static int find(List<FileTranscript.Word> heard, JSONArray words, long at) {
-        int found = -1, n = words.length();
+    static int find(List<FileTranscript.Word> heard, String[] words, long at) {
+        int found = -1, n = words.length;
         if (n == 0) return -1;
         for (int i = 0; i + n <= heard.size(); i++) {
             if (Math.abs(heard.get(i).t0 - at) >= NEAR_MS) continue;
             boolean same = true;
-            for (int k = 0; k < n && same; k++) same = heard.get(i + k).text.equals(words.getString(k));
+            for (int k = 0; k < n && same; k++) same = heard.get(i + k).text.equals(words[k]);
             if (!same) continue;
             if (found >= 0) return -1;
             found = i;
