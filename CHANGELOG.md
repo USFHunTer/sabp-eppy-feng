@@ -1,5 +1,10 @@
 # Release notes
 
+## v0.20.1: the right version number
+
+- **Fixed: Settings and Diagnostics said eppy 0.18.1.** The version was a constant kept by hand, last raised in 0.18.1; it now
+  comes from the release itself.
+
 ## v0.20.0: Filled passages
 
 - **Narrate skipped passages and Play narration.** Generated narration of skipped passages, published next to the
