@@ -137,6 +137,18 @@ public final class EppyBridge {
         return -1;
     }
 
+    /** Patched ("exactPosition"): SABP's player's own position in the current file, in ms (-1 if unknown). */
+    public static int filePositionMs(Object service) {
+        return -1;
+    }
+
+    /**
+     * Patched ("exactPosition"): moves SABP's player to a ms position in the current file. Only while SABP is
+     * paused: playing, SABP's own seek also refreshes its notification.
+     */
+    public static void seekToMs(Object service, int ms) {
+    }
+
     /**
      * Patched: PlayerService's jump-to method, the one SABP's bookmarks, history and chapter
      * dialog use. Opens fileName at the given second; resume=true keeps playing.
@@ -235,6 +247,7 @@ public final class EppyBridge {
         if (s != null) {
             try {
                 b.append("File position: ").append(filePositionSeconds(s)).append(" s\n");
+                if (has("exactPosition")) b.append("Exact position: ").append(filePositionMs(s)).append(" ms\n");
             } catch (Throwable t) {
                 b.append("File position: FAILED ").append(t).append('\n');
             }

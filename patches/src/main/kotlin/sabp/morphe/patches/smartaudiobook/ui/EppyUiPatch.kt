@@ -16,6 +16,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
 import sabp.morphe.patches.smartaudiobook.smartAudioBookCompatibility
@@ -133,6 +134,26 @@ private val eppyUiBytecodePatch = bytecodePatch(
             service.methods.filter {
                 it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;", "I", "Z") && it.returnType == "V"
             }.singleOrNull()?.asReference()
+        }
+        // Exact position and seek (Filled passages): the whole-second filePosition getter reads PlayerService's
+        // player object (a private field) and divides its own ms position by 1000; the whole-second seek multiplies
+        // by 1000 and calls its ms seek. These call the player's ms methods directly.
+        val exact = if (filePosition == null || seekTo == null) null else hooks.optional("exactPosition") {
+            fun MethodReference.body() = service.methods.single { m ->
+                m.name == name && m.returnType == returnType &&
+                    m.parameterTypes.map(CharSequence::toString) == parameterTypes.map(CharSequence::toString)
+            }
+            val getter = filePosition.body()
+            val field = getter.implementation?.instructions
+                ?.mapNotNull { (it as? ReferenceInstruction)?.reference as? FieldReference }
+                ?.singleOrNull { it.definingClass == PLAYER_SERVICE } ?: return@optional null
+            val ms = getter.methodCalls().singleOrNull {
+                it.definingClass == field.type && it.parameterTypes.isEmpty() && it.returnType == "I"
+            } ?: return@optional null
+            val seek = seekTo.body().methodCalls().firstOrNull {
+                it.definingClass == field.type && it.parameterTypes.map(CharSequence::toString) == listOf("I") && it.returnType == "V"
+            } ?: return@optional null
+            Triple(field, ms, seek)
         }
         // Bookmark and character files (static helpers that read/write <folder>/*.sabp.xml).
         fun staticIo(cls: String, key: String): Pair<MethodReference?, MethodReference?> {
@@ -348,7 +369,8 @@ private val eppyUiBytecodePatch = bytecodePatch(
         // Package-private targets must be public: the extension lives in another package.
         listOfNotNull(books, coverKeys, loadCovers, seekTracking, seekTo, filePosition, jump, loadBookmarks, saveBookmarks,
             loadCharacters, saveCharacters, setSpeed, sleepRemaining, setBoost, setId3, setEqualizer, setRepeat,
-            setSkipStartEnd, exitService, fullScan).forEach { makeAccessible(it) }
+            setSkipStartEnd, exitService, fullScan, exact?.second, exact?.third).forEach { makeAccessible(it) }
+        exact?.let { makeFieldAccessible(it.first) }
 
         // Hidden folders (.stversions, .stfolder, .trash…) are never listed, so never scanned as books.
         folderAdd?.let { (found, at, name) ->
@@ -531,6 +553,32 @@ private val eppyUiBytecodePatch = bytecodePatch(
                 """
                 check-cast p0, $LIBRARY_ACTIVITY
                 invoke-virtual {p0}, ${it.smali()}
+                return-void
+                """,
+            )
+        }
+        // Only p0 is used: the stubs' Java bodies leave no spare register.
+        exact?.let { (field, ms, seek) ->
+            stub("filePositionMs").replaceBody(
+                """
+                check-cast p0, $PLAYER_SERVICE
+                iget-object p0, p0, ${field.definingClass}->${field.name}:${field.type}
+                if-eqz p0, :eppy_none
+                invoke-virtual {p0}, ${ms.smali()}
+                move-result p0
+                return p0
+                :eppy_none
+                const/4 p0, -0x1
+                return p0
+                """,
+            )
+            stub("seekToMs").replaceBody(
+                """
+                check-cast p0, $PLAYER_SERVICE
+                iget-object p0, p0, ${field.definingClass}->${field.name}:${field.type}
+                if-eqz p0, :eppy_none
+                invoke-virtual {p0, p1}, ${seek.smali()}
+                :eppy_none
                 return-void
                 """,
             )
@@ -785,6 +833,13 @@ private fun MethodReference.smali(): String =
 private fun MutableMethod.replaceBody(smali: String) {
     removeInstructions(0, instructions.size)
     addInstructions(0, smali.trimIndent())
+}
+
+/** Makes a field public, private ones too (the extension reads it from another package). */
+private fun BytecodePatchContext.makeFieldAccessible(ref: FieldReference) {
+    val field = mutableClassDefBy(ref.definingClass).fields.firstOrNull { it.name == ref.name && it.type == ref.type }
+        ?: throw PatchException("Smart AudioBook Player: field ${ref.name} not found in ${ref.definingClass}.")
+    field.setAccessFlags((field.accessFlags and (AccessFlags.PRIVATE.value or AccessFlags.PROTECTED.value).inv()) or AccessFlags.PUBLIC.value)
 }
 
 /** Makes a package-private method (and its class) public. Private methods are left alone. */
