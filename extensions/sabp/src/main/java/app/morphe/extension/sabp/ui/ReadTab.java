@@ -831,18 +831,21 @@ public final class ReadTab implements PlayerSheet.Tab, ReadAlong.Listener {
             tv.setText(markSkipped(para, para.text));
         } else if (current && para.wordCount > 0) {
             tv.setBackground(null);
-            SpannableString s = new SpannableString(para.text);
+            // The skipped-passage tint first, the sentence on top: inside a passage (a Filled passage playing) the
+            // red tint would otherwise cover the highlight.
+            android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder(markSkipped(para, para.text));
+            int off = s.length() - para.text.length(); // the "Not in the audiobook" label in front
             int a = Math.max(para.firstWord, sentence[0]), b = Math.min(para.firstWord + para.wordCount - 1, sentence[1]);
             if (a <= b) {
                 int from = text.wordStart[a], to = text.wordEnd[b];
                 to = extendToPunctuation(para.text, to);
-                s.setSpan(new ForegroundColorSpan(t.onSurface), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                s.setSpan(new BackgroundColorSpan(EppyTheme.withAlpha(t.primary, 0.18f)), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                s.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                if (from > 0) s.setSpan(new ForegroundColorSpan(EppyTheme.withAlpha(t.onSurface, 0.55f)), 0, from, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                if (to < para.text.length()) s.setSpan(new ForegroundColorSpan(EppyTheme.withAlpha(t.onSurface, 0.75f)), to, para.text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                if (from > 0) s.setSpan(new ForegroundColorSpan(EppyTheme.withAlpha(t.onSurface, 0.55f)), off, off + from, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                if (to < para.text.length()) s.setSpan(new ForegroundColorSpan(EppyTheme.withAlpha(t.onSurface, 0.75f)), off + to, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                s.setSpan(new ForegroundColorSpan(t.onSurface), off + from, off + to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                s.setSpan(new BackgroundColorSpan(EppyTheme.withAlpha(t.primary, ra.skippedAt(a) != null ? 0.30f : 0.18f)), off + from, off + to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                s.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), off + from, off + to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
-            tv.setText(markSkipped(para, s));
+            tv.setText(s);
         } else {
             tv.setBackground(null);
             tv.setText(markSkipped(para, para.text));
