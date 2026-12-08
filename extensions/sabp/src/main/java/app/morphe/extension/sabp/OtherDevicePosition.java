@@ -59,7 +59,12 @@ public final class OtherDevicePosition {
 
     /** "Tablet (Galaxy Tab A9)", "PC", or "Another device" for SABP's file. */
     public String fullName() {
-        if (device == null) return "Another device";
+        return fullName(device, name);
+    }
+
+    /** "Phone (Pixel 8)" for a device of that kind and name, "PC", or "Another device" with no kind. */
+    public static String fullName(String device, String name) {
+        if (device == null || device.isEmpty()) return "Another device";
         String kind = Character.toUpperCase(device.charAt(0)) + device.substring(1);
         return name == null ? kind : kind + " (" + name + ")";
     }
@@ -188,7 +193,7 @@ public final class OtherDevicePosition {
      * True when p is where another device played since this device last saved, by that device's clock. SABP's file
      * counts only while it's newer than every phone's and tablet's own file: then a device on an older eppy wrote it.
      */
-    static boolean counts(OtherDevicePosition p, List<OtherDevicePosition> all, Long savedHere) {
+    public static boolean counts(OtherDevicePosition p, List<OtherDevicePosition> all, Long savedHere) {
         if (p.fileName == null || p.mine) return false;
         if (p.device != null) return savedHere == null || p.lastPlayed > savedHere;
         if (savedHere != null && p.lastPlayed == savedHere) return false;
