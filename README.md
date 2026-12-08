@@ -187,7 +187,8 @@ folder-sync app does the syncing. Why it's built this way: [docs/adr/0002](docs/
   same book's bookmarks before syncing, the newer file wins; Syncthing keeps the other as a `.sync-conflict` file.
 - **The PC** (v0.17.0): the PC read-along userscript for Audiobookshelf saves the PC's position as `position.pc.json`
   in the book's folder. eppy offers whichever other device played the book most recently, phone, tablet or PC (*The PC
-  is at …*). The PC never writes SABP's own file. Why: [docs/adr/0004](docs/adr/0004-pc-writes-its-own-position-file.md).
+  is at …*). The PC never writes SABP's own file; it only clears Syncthing's conflict copies of it, when the phone
+  and tablet both saved before syncing, keeping the most recently played copy (PC read-along helper 0.6.0). Why: [docs/adr/0004](docs/adr/0004-pc-writes-its-own-position-file.md).
 - Not synced: listening statistics, transcripts made on the device itself, and eppy's settings.
 - **Reorganised the library folder** (books moved or renamed, on any device)? **Settings → Smart AudioBook Player →
   Rebuild library** (v0.18.0) clears SABP's book list and runs its Full scan, so every book is added again from its
