@@ -84,4 +84,26 @@ class OtherDevicePositionTest {
         assertEquals("no SABP file", 30, OtherDevicePosition.pick(null, pc(2_000), null)!!.seconds)
         assertNull("nothing", OtherDevicePosition.pick(null, null, null))
     }
+
+    @Test
+    fun namesThisDevice() {
+        assertEquals("phone", OtherDevicePosition.kind(599))
+        assertEquals("tablet", OtherDevicePosition.kind(600))
+        assertEquals("position.phone-pixel-8.json", OtherDevicePosition.fileName("phone", "Pixel 8"))
+        assertEquals("position.tablet-galaxy-tab-a9.json", OtherDevicePosition.fileName("tablet", "Galaxy Tab A9+"))
+        assertEquals("position.phone-sam-s-pixel-8.json", OtherDevicePosition.fileName("phone", "Sam's Pixel / 8 ★"))
+        assertEquals("nothing left of the name", "position.phone.json", OtherDevicePosition.fileName("phone", "★★"))
+        assertEquals("no name", "position.tablet.json", OtherDevicePosition.fileName("tablet", null))
+    }
+
+    @Test
+    fun writesThePcsKeysPlusName() {
+        val o = org.json.JSONObject(OtherDevicePosition.json("a.mp3", 42, 5_000L, "phone", "Pixel 8"))
+        assertEquals(1, o.getInt("v"))
+        assertEquals("a.mp3", o.getString("file"))
+        assertEquals(42, o.getInt("seconds"))
+        assertEquals(5_000L, o.getLong("lastPlayed"))
+        assertEquals("phone", o.getString("device"))
+        assertEquals("Pixel 8", o.getString("name"))
+    }
 }

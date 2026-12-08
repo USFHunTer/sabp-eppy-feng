@@ -73,13 +73,57 @@ public final class OtherDevicePosition {
         return p.contains("saved:" + folderUri) ? p.getLong("saved:" + folderUri, 0) : null;
     }
 
-    /** Hook (Sync between devices patch): SABP is about to write position.sabp.dat for this BookData. */
+    /**
+     * Hook (Sync between devices patch): SABP is about to write position.sabp.dat for this BookData. Records the save
+     * and writes this device's own position file next to it (docs/adr/0005).
+     */
     public static void onSaved(Context c, Object bookData) {
         try {
             Object folder = field(bookData, "mFolderUri"), at = field(bookData, "mLastPlaybackTime");
-            if (folder instanceof String && at instanceof Long) prefs(c).edit().putLong("saved:" + folder, (Long) at).apply();
-        } catch (Throwable ignored) {
+            if (!(folder instanceof String) || !(at instanceof Long)) return;
+            prefs(c).edit().putLong("saved:" + folder, (Long) at).apply();
+            // The same values SABP copies into position.sabp.dat (mFilePosition is in seconds there too).
+            Object file = field(bookData, "mFileName"), seconds = field(bookData, "mFilePosition");
+            if (!(file instanceof String) || !(seconds instanceof Number)) return;
+            String[] me = thisDevice(c);
+            byte[] data = json((String) file, ((Number) seconds).intValue(), (Long) at, me[0], me[1]).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            app.morphe.extension.sabp.read.SpeechSync.writeFile(c, (String) folder, me[2], "application/json", data);
+        } catch (Throwable t) {
+            EppyDiag.log("sync", "position file not written: " + t.getClass().getSimpleName());
         }
+    }
+
+    /** "tablet" when the screen's smallest width is 600 dp or more, else "phone". */
+    static String kind(int smallestWidthDp) {
+        return smallestWidthDp >= 600 ? "tablet" : "phone";
+    }
+
+    /** position.&lt;kind&gt;-&lt;name as lowercase letters, digits and dashes&gt;.json, or position.&lt;kind&gt;.json when nothing is left of the name. */
+    static String fileName(String kind, String name) {
+        String slug = name == null ? "" : name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
+        return "position." + kind + (slug.isEmpty() ? "" : "-" + slug) + ".json";
+    }
+
+    /** This device's position file: the PC's keys (docs/adr/0004) plus the device's kind and name. */
+    static String json(String file, int seconds, long lastPlayed, String kind, String name) throws org.json.JSONException {
+        org.json.JSONObject o = new org.json.JSONObject().put("v", 1).put("file", file).put("seconds", Math.max(0, seconds))
+                .put("lastPlayed", lastPlayed).put("device", kind);
+        if (name != null) o.put("name", name);
+        return o.toString();
+    }
+
+    /** {kind, name, file name} of this device, decided the first time and kept, so its file keeps its name. */
+    public static String[] thisDevice(Context c) {
+        android.content.SharedPreferences p = prefs(c);
+        String kind = p.getString("device_kind", null), name = p.getString("device_name", null);
+        if (kind == null) {
+            kind = kind(c.getResources().getConfiguration().smallestScreenWidthDp);
+            name = android.provider.Settings.Global.getString(c.getContentResolver(), android.provider.Settings.Global.DEVICE_NAME);
+            if (name == null || name.trim().isEmpty()) name = android.os.Build.MODEL;
+            if (name != null) name = name.trim();
+            p.edit().putString("device_kind", kind).putString("device_name", name).apply();
+        }
+        return new String[]{kind, name, fileName(kind, name)};
     }
 
     /**

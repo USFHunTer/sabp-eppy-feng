@@ -116,6 +116,32 @@ public final class SpeechSync {
         return DocumentsContract.buildDocumentUriUsingTree(folder, DocumentsContract.getDocumentId(folder) + "/" + fileName);
     }
 
+    /** Writes a file in SABP's book folder, creating it the first time and replacing its contents after that. */
+    public static void writeFile(Context c, String folderUri, String name, String mime, byte[] data) throws Exception {
+        Uri target = fileUri(folderUri, name);
+        if ("file".equals(target.getScheme())) {
+            try (OutputStream out = new java.io.FileOutputStream(target.getPath())) {
+                out.write(data);
+            }
+            return;
+        }
+        android.content.ContentResolver cr = c.getContentResolver();
+        boolean exists;
+        try (android.database.Cursor cur = cr.query(target, new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID}, null, null, null)) {
+            exists = cur != null && cur.moveToFirst();
+        } catch (Throwable t) {
+            exists = false;
+        }
+        if (!exists) {
+            Uri folder = Uri.parse(folderUri);
+            target = DocumentsContract.createDocument(cr, DocumentsContract.buildDocumentUriUsingTree(folder, DocumentsContract.getDocumentId(folder)), mime, name);
+            if (target == null) throw new java.io.FileNotFoundException("couldn't create " + name);
+        }
+        try (OutputStream out = cr.openOutputStream(target, "wt")) {
+            if (out != null) out.write(data);
+        }
+    }
+
     /** Transcribes seconds [start, start+length) of an audio file. Callback runs on the main thread. */
     public void transcribe(Uri audio, double start, double length, String language, Callback cb) {
         if (busy) {
