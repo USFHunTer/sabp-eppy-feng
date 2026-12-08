@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.morphe.extension.sabp.read.PcImportTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-08T22:12:32.918Z" hostname="runnervm5g69j" time="0.22">
+  <properties/>
+  <testcase name="onlyANewerFileIsImportedAgain" classname="app.morphe.extension.sabp.read.PcImportTest" time="0.055"/>
+  <testcase name="importingTheFixtureGivesTheWholeFile" classname="app.morphe.extension.sabp.read.PcImportTest" time="0.056"/>
+  <testcase name="aPartialPhoneTranscriptIsReplaced" classname="app.morphe.extension.sabp.read.PcImportTest" time="0.05"/>
+  <testcase name="wrongFilesAreNotImported" classname="app.morphe.extension.sabp.read.PcImportTest" time="0.059"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 08, 2026 10:12:32 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: InputEventCompatHandler [2]: Input compatibility 413207127 is enabled for app.morphe.extension.sabp
+Dec 08, 2026 10:12:32 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: eppy [2]: 12-08 22:12:32  [transcribe] imported clip.transcript.json (5 segments)
+Dec 08, 2026 10:12:32 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: eppy [2]: 12-08 22:12:32  [transcribe] imported clip.transcript.json (5 segments)
+Dec 08, 2026 10:12:33 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: InputEventCompatHandler [2]: Input compatibility 413207127 is enabled for app.morphe.extension.sabp
+Dec 08, 2026 10:12:33 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: eppy [2]: 12-08 22:12:33  [transcribe] imported clip.transcript.json (5 segments)
+Dec 08, 2026 10:12:33 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: InputEventCompatHandler [2]: Input compatibility 413207127 is enabled for app.morphe.extension.sabp
+Dec 08, 2026 10:12:33 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: eppy [2]: 12-08 22:12:33  [transcribe] imported clip.transcript.json (5 segments)
+Dec 08, 2026 10:12:33 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: InputEventCompatHandler [2]: Input compatibility 413207127 is enabled for app.morphe.extension.sabp
+Dec 08, 2026 10:12:33 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: eppy [2]: 12-08 22:12:33  [transcribe] import c.transcript.json: unreadable (format version 2)
+Dec 08, 2026 10:12:33 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: eppy [2]: 12-08 22:12:33  [transcribe] import a.transcript.json: "other.wav" isn't one of this book's files
+Dec 08, 2026 10:12:33 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: eppy [2]: 12-08 22:12:33  [transcribe] import b.transcript.json: length 122345 ms, but the audio is 120000 ms
+Dec 08, 2026 10:12:33 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: eppy [2]: 12-08 22:12:33  [transcribe] import d.transcript.json: not complete
+Dec 08, 2026 10:12:33 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: eppy [2]: 12-08 22:12:33  [transcribe] import e.transcript.json: unreadable (Expected ':' after not at character 7 of { not json)
+]]></system-err>
+</testsuite>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.morphe.extension.sabp.OtherDevicePositionTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-08T22:12:22.606Z" hostname="runnervm5g69j" time="0.025">
+  <properties/>
+  <testcase name="picksTheMostRecentlyPlayedOtherDevice" classname="app.morphe.extension.sabp.OtherDevicePositionTest" time="0.007"/>
+  <testcase name="namesThisDevice" classname="app.morphe.extension.sabp.OtherDevicePositionTest" time="0.001"/>
+  <testcase name="sabpCountsOnlyWhileNewerThanEveryPhoneOrTabletFile" classname="app.morphe.extension.sabp.OtherDevicePositionTest" time="0.001"/>
+  <testcase name="refusesAnythingButSabpsClassesAndPlainValues" classname="app.morphe.extension.sabp.OtherDevicePositionTest" time="0.003"/>
+  <testcase name="writesThePcsKeysPlusName" classname="app.morphe.extension.sabp.OtherDevicePositionTest" time="0.002"/>
+  <testcase name="readsADevicesPositionFile" classname="app.morphe.extension.sabp.OtherDevicePositionTest" time="0.001"/>
+  <testcase name="readsSabpsBackup" classname="app.morphe.extension.sabp.OtherDevicePositionTest" time="0.009"/>
+  <testcase name="offersOnlyTheOtherDevicesPositionElsewhere" classname="app.morphe.extension.sabp.OtherDevicePositionTest" time="0.0"/>
+  <testcase name="noFileNameMeansNothingToOffer" classname="app.morphe.extension.sabp.OtherDevicePositionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

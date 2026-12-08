@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.morphe.extension.sabp.SyncthingStatusTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-08T22:12:22.634Z" hostname="runnervm5g69j" time="0.033">
+  <properties/>
+  <testcase name="folders" classname="app.morphe.extension.sabp.SyncthingStatusTest" time="0.031"/>
+  <testcase name="findsTheFolderHoldingTheBook" classname="app.morphe.extension.sabp.SyncthingStatusTest" time="0.001"/>
+  <testcase name="devices" classname="app.morphe.extension.sabp.SyncthingStatusTest" time="0.001"/>
+  <testcase name="bookFolderPaths" classname="app.morphe.extension.sabp.SyncthingStatusTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

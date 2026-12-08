@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.morphe.extension.sabp.LibraryScanTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-08T22:12:22.597Z" hostname="runnervm5g69j" time="0.004">
+  <properties/>
+  <testcase name="aNewFolderIsHandedOverOnce" classname="app.morphe.extension.sabp.LibraryScanTest" time="0.003"/>
+  <testcase name="aReorganisedLibraryIsLeftToRebuild" classname="app.morphe.extension.sabp.LibraryScanTest" time="0.001"/>
+  <testcase name="aFailedOrStoppedScanHandsOverNothing" classname="app.morphe.extension.sabp.LibraryScanTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

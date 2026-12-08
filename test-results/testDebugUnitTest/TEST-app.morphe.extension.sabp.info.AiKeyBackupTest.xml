@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.morphe.extension.sabp.info.AiKeyBackupTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-08T22:12:22.669Z" hostname="runnervm5g69j" time="4.003">
+  <properties/>
+  <testcase name="keyIsNotBackedUp" classname="app.morphe.extension.sabp.info.AiKeyBackupTest" time="4.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[WARNING: A Java agent has been loaded dynamically (/home/runner/.gradle/caches/9.5.0/transforms/0adf9c78591b65d02a95d12ce9338524/transformed/byte-buddy-agent-1.18.14.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Dec 08, 2026 10:12:25 PM app.cash.paparazzi.internal.resources.base.BasicStyleResourceItem <init>
+WARNING: Conflicting definitions of "fontFamily" in style "TextAppearance.Toast"
+Dec 08, 2026 10:12:25 PM app.cash.paparazzi.internal.resources.base.BasicStyleResourceItem <init>
+WARNING: Conflicting definitions of "textColor" in style "NotificationAction"
+Dec 08, 2026 10:12:25 PM app.cash.paparazzi.internal.resources.base.BasicStyleResourceItem <init>
+WARNING: Conflicting definitions of "fontFamily" in style "TextAppearance.DeviceDefault.Notification"
+Dec 08, 2026 10:12:25 PM app.cash.paparazzi.internal.resources.base.BasicStyleResourceItem <init>
+WARNING: Conflicting definitions of "fontFamily" in style "TextAppearance.DeviceDefault.Notification.Title"
+Dec 08, 2026 10:12:25 PM app.cash.paparazzi.internal.resources.base.BasicStyleResourceItem <init>
+WARNING: Conflicting definitions of "fontFamily" in style "TextAppearance.DeviceDefault.Notification.BigTitle"
+Dec 08, 2026 10:12:25 PM app.cash.paparazzi.internal.resources.base.BasicStyleResourceItem <init>
+WARNING: Conflicting definitions of "fontFamily" in style "TextAppearance.DeviceDefault.Notification.Reply"
+Dec 08, 2026 10:12:25 PM app.cash.paparazzi.internal.resources.base.BasicStyleResourceItem <init>
+WARNING: Conflicting definitions of "fontFamily" in style "TextAppearance.DeviceDefault.Notification.Info"
+Dec 08, 2026 10:12:25 PM app.cash.paparazzi.internal.resources.base.BasicStyleResourceItem <init>
+WARNING: Conflicting definitions of "fontFamily" in style "TextAppearance.DeviceDefault.Notification.Time"
+Dec 08, 2026 10:12:25 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: SystemFonts [2]: Loading font config from /home/runner/.gradle/caches/9.5.0/transforms/21e92e0443fe3a255036a2059a2253dc/transformed/layoutlib-runtime-16.2.3-linux/data/fonts/fonts.xml
+Dec 08, 2026 10:12:25 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: SystemFonts [2]: Loading font config from /home/runner/.gradle/caches/9.5.0/transforms/21e92e0443fe3a255036a2059a2253dc/transformed/layoutlib-runtime-16.2.3-linux/data/fonts/font_fallback.xml
+Dec 08, 2026 10:12:25 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: HWUI [2]: Using Fontation backend (prop=Auto)
+Dec 08, 2026 10:12:25 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: PlatformAconfigPackage [3]: android.os.flagging.AconfigStorageReadException: ERROR_CANNOT_READ_STORAGE_FILE: Fail to mmap storage
+Dec 08, 2026 10:12:26 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: PlatformAconfigPackage [3]: android.os.flagging.AconfigStorageReadException: ERROR_CANNOT_READ_STORAGE_FILE: Fail to mmap storage
+Dec 08, 2026 10:12:26 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: PlatformAconfigPackage [3]: android.os.flagging.AconfigStorageReadException: ERROR_CANNOT_READ_STORAGE_FILE: Fail to mmap storage
+Dec 08, 2026 10:12:26 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: PlatformAconfigPackage [3]: android.os.flagging.AconfigStorageReadException: ERROR_CANNOT_READ_STORAGE_FILE: Fail to mmap storage
+Dec 08, 2026 10:12:26 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: FeatureFlagsImplExport [4]: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+Dec 08, 2026 10:12:26 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: FeatureFlagsImplExport [4]: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.os.profiling.anomaly.flags cannot be found on the device
+Dec 08, 2026 10:12:26 PM app.cash.paparazzi.internal.PaparazziLogger logAndroidFramework
+INFO: InputEventCompatHandler [2]: Input compatibility 413207127 is enabled for app.morphe.extension.sabp
+]]></system-err>
+</testsuite>
