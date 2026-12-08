@@ -1,5 +1,5 @@
 ---
-status: accepted (not built yet)
+status: accepted (eppy 0.21.0; PC read-along helper 0.7.0)
 ---
 
 # Each device writes its own position file; SABP's position file stops syncing
